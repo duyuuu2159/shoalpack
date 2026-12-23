@@ -8,6 +8,8 @@ Hand over a collection of repositories without asking the recipient to reconstru
 
 ## Sixty-second tour
 
+Append `--lang zh` to a subcommand for a Chinese summary on stderr. Standard output remains UTF-8 JSON. The summary counts projects with a Chinese README; it does not evaluate translation quality.
+
 From this source directory, install in an environment of your choice. Building the wheel requires setuptools 77 or newer. With a supplied wheel use `python -m pip install --no-index path/to/the.whl` instead. The commands below also work with `python shoalpack.pyz` in place of `shoalpack`.
 
 ```sh

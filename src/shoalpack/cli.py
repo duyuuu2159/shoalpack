@@ -28,7 +28,38 @@ def parser():
     diff = commands.add_parser("diff", help="Compare two verified collections")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
+    for command in (sample, take, pack, check, diff):
+        command.add_argument("--lang", choices=("en", "zh", "zh-CN"), default="en",
+                             help="中文摘要写到标准错误流；标准输出始终为 JSON")
     return p
+
+
+def summary(cmd, result):
+    if cmd == "diff":
+        if not any(result.values()):
+            return "两个合集的项目版本和文件内容一致。"
+        return (f"项目：新增 {len(result['added'])}，移除 {len(result['removed'])}，版本变化 {len(result['revised'])}；"
+                f"文件：新增 {len(result['files_added'])}，移除 {len(result['files_removed'])}，修改 {len(result['files_changed'])}。")
+    if cmd == "take":
+        return f"已生成源码快照：{result['files']} 个文件，{result['bytes']:,} 字节。"
+    projects = result["projects"]
+    translated = sum(p["chinese"] for p in projects)
+    return (f"核验通过：{len(projects)} 个项目，{result['source_files']} 个源码文件，"
+            f"{result['source_bytes']:,} 字节，含中文说明 {translated}/{len(projects)}。")
+
+
+def diagnostic(exc):
+    reasons = {
+        "Collection checksum mismatch": "合集校验值不一致。请暂停使用，向发布者核对完整 ZIP 的 SHA-256 和 --expect 参数。",
+        "Output already exists": "输出文件已存在，请用 -o 指定新文件名。",
+        "Output must end in .zip": "输出文件名应以 .zip 结尾。",
+        "Expected a bounded collection": "请检查合集路径、文件是否存在以及大小限制。",
+        "Invalid collection layout": "合集结构不完整，请确认选择的是 pack 生成的合集。",
+        "Unreadable ZIP or CRC mismatch": "ZIP 无法读取或内容损坏，请重新获取文件。",
+        "Duplicate project name": "项目名重复，请为每个项目指定不同的目录名称。",
+        "Select the repository root": "请选择 Git 仓库的根目录。",
+    }
+    return reasons.get(str(exc), "操作失败，请核对输入与输出路径。详情：" + str(exc))
 
 
 def main(argv=None):
@@ -45,8 +76,10 @@ def main(argv=None):
         else:
             result = verify(args.archive, args.expect)
     except (OSError, BundleError, UnicodeError) as exc:
-        print(f"shoalpack: {exc}", file=sys.stderr)
+        print(f"shoalpack: {diagnostic(exc) if args.lang != 'en' else exc}", file=sys.stderr)
         return 2
     data = (json.dumps(result, ensure_ascii=False, indent=2) + "\n").encode()
     sys.stdout.buffer.write(data)
+    if args.lang != "en":
+        print("shoalpack: " + summary(args.cmd, result), file=sys.stderr)
     return 1 if args.cmd == "diff" and any(result.values()) else 0

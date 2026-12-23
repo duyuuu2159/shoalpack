@@ -8,6 +8,8 @@
 
 ## 从两个小工具开始
 
+运行 `shoalpack verify tools.zip --lang zh` 时，终端会显示项目数、源码文件数、总体积和中文说明覆盖数。追加 `--expect` 和发布者提供的完整 ZIP 的 SHA-256 可核对文件是否一致。所有子命令的中文提示都写到标准错误流，标准输出仍可重定向为 JSON。核验通过不代表源码已经过安全审计。
+
 在本源码目录安装，构建需要 setuptools 77 或更高版本。如果已经拿到 wheel，可改用 `python -m pip install --no-index 安装包.whl`。有便携版时无需安装，把下列命令中的 `shoalpack` 换成 `python shoalpack.pyz` 即可。
 
 ```sh
