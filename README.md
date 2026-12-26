@@ -1,3 +1,5 @@
+> **Development has moved.** [Open the maintained project](https://github.com/duyuuu2159/opensource-lab/tree/main/kits/shoalpack). This repository preserves the original versions and history.
+
 # ShoalPack
 
 [简体中文](README.zh-CN.md) · Python 3.11+ · MIT · No runtime packages
